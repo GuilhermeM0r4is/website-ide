@@ -125,7 +125,7 @@ export interface EducationEntry {
   school: string;
   degree: string;
   period: string;
-  description: string;
+  bullets: string[];
 }
 
 export const education: EducationEntry[] = [
@@ -134,7 +134,15 @@ export const education: EducationEntry[] = [
     degree: "Bachelor's Degree, Computer Engineering",
     period: "Sep 2025 – Jul 2028",
 
-    description: `Activities & societies: SINFO, a student-led nonprofit technology event connecting students, professionals, and industry leaders through talks, workshops, networking, and career opportunities; and the University Mentorship Program, pairing students with experienced peers for academic, personal, and career guidance. A focused, hardworking student committed to continuous self-learning and building strong technical and creative skills.`,
+    bullets: [
+      "Relevant coursework: Object-Oriented Programming, Operating Systems, Databases, and Data Structures and Algorithms.",
+
+      "Active in SINFO, a student-led nonprofit technology event connecting students, professionals, and industry leaders through talks, workshops, networking, and career opportunities.",
+
+      "Mentee in the University Mentorship Program, pairing students with experienced peers for academic, personal, and career guidance.",
+
+      "A focused, hardworking student committed to continuous self-learning and building strong technical and creative skills.",
+    ],
   },
 ];
 
@@ -187,6 +195,21 @@ export const volunteering: VolunteeringEntry[] = [
       "Represented Omnis Factum at events, supporting outreach activities and public discussions.",
 
       "Developed communication, teamwork, public speaking, and civic engagement skills over two years and five months.",
+    ],
+  },
+
+  {
+    role: "Student Volunteer",
+    org: "Web Summit",
+    period: "Nov 2026",
+    category: "Event Operations",
+
+    bullets: [
+      "Supported day-to-day operations at one of the world's largest technology conferences, helping sessions, logistics, and attendee flow run smoothly at scale.",
+
+      "Engaged directly with founders, engineers, and designers from a global tech community, acting as a front-line point of contact for attendees.",
+
+      "Worked as part of a large, fast-moving volunteer team, adapting quickly to real-time changes throughout a high-pressure, high-visibility event.",
     ],
   },
 ];
