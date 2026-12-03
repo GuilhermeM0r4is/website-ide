@@ -330,25 +330,72 @@ function renderAbout(): string {
   `;
 }
 
-// types the tagline out one character at a time, like it's being entered in a terminal
+// types each message out, holds it, deletes it, then moves on — looping between
+// messages forever, like something being typed live in a terminal
 function wireTypewriter() {
-  const el = document.getElementById("tagline-text");
-  if (!el) return;
+  const maybeEl = document.getElementById("tagline-text");
+  if (!maybeEl) return;
+  const el: HTMLElement = maybeEl; // non-nullable binding so the type holds inside the nested closures below
 
-  const text = profile.tagline;
+  const messages = [profile.tagline, "Building software, and exploring ideas"];
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   if (reduceMotion) {
-    el.textContent = text;
+    el.textContent = messages[0];
     return;
   }
 
-  let i = 0;
-  const interval = setInterval(() => {
-    i += 1;
-    el.textContent = text.slice(0, i);
-    if (i >= text.length) clearInterval(interval);
-  }, 28);
+  // the element gets torn down whenever the user navigates away (full re-render),
+  // so every step checks it's still on the page before touching it or scheduling more
+  const isAttached = () => document.body.contains(el);
+
+  const TYPE_SPEED_MS = 28;
+  const DELETE_SPEED_MS = 18;
+  const HOLD_MS = 6000;
+  const PAUSE_BEFORE_NEXT_MS = 300;
+
+  let messageIndex = 0;
+
+  function typeMessage() {
+    if (!isAttached()) return;
+    const text = messages[messageIndex];
+    let i = 0;
+
+    const typing = setInterval(() => {
+      if (!isAttached()) {
+        clearInterval(typing);
+        return;
+      }
+      i += 1;
+      el.textContent = text.slice(0, i);
+      if (i >= text.length) {
+        clearInterval(typing);
+        setTimeout(deleteMessage, HOLD_MS);
+      }
+    }, TYPE_SPEED_MS);
+  }
+
+  function deleteMessage() {
+    if (!isAttached()) return;
+    const text = messages[messageIndex];
+    let i = text.length;
+
+    const deleting = setInterval(() => {
+      if (!isAttached()) {
+        clearInterval(deleting);
+        return;
+      }
+      i -= 1;
+      el.textContent = text.slice(0, i);
+      if (i <= 0) {
+        clearInterval(deleting);
+        messageIndex = (messageIndex + 1) % messages.length;
+        setTimeout(typeMessage, PAUSE_BEFORE_NEXT_MS);
+      }
+    }, DELETE_SPEED_MS);
+  }
+
+  typeMessage();
 }
 
 // swap a broken/missing avatar image for the placeholder instead of showing a broken-image icon
@@ -468,7 +515,7 @@ function projectCard(p: ProjectEntry): string {
   const meta = p.fork ? "fork" : p.stars ? `★ ${p.stars}` : p.language ?? "";
 
   return `
-    <a class="card" href="${p.url}" target="_blank" rel="noopener" style="display:block">
+    <a class="card" href="${p.url}" target="_blank" rel="noopener" style="display:block; --lang-accent:${langColor}">
       <div class="card__top">
         <span class="card__title" style="color:${langColor}">${p.name}</span>
         <span class="card__meta" style="color:${langColor}">${meta}</span>
