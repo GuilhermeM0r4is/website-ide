@@ -39,10 +39,27 @@ const PALETTE = [
   "var(--blue-dark)",
   "var(--green)",
   "var(--orange)",
+  "var(--yellow)",
+  "var(--red)",
 ];
 
-// deterministic color per string, so the same language always gets the same accent
+// specific languages get a fixed, intentional color instead of the hash fallback below
+const LANGUAGE_COLORS: Record<string, string> = {
+  rust: "var(--orange)",
+  java: "var(--green)",
+  python: "var(--cyan)",
+  c: "var(--blue)",
+  "c++": "var(--blue)",
+  assembly: "var(--yellow)",
+  typescript: "var(--red)",
+};
+
+// deterministic color per string, so the same language always gets the same accent —
+// checks the fixed map above first, then falls back to a hash for anything not listed
 function colorFor(key: string): string {
+  const fixed = LANGUAGE_COLORS[key.toLowerCase()];
+  if (fixed) return fixed;
+
   let hash = 0;
   for (const ch of key) {
     hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
@@ -292,13 +309,13 @@ function renderAbout(): string {
 
     <div class="terminal-line">
       <span class="prompt">$</span> whoami<br>
-      ${profile.tagline}<span class="caret"></span>
+      <span id="tagline-text"></span><span class="caret"></span>
     </div>
 
     <p class="bio">${profile.bio}</p>
 
     <div class="tags">
-      ${profile.skills.map((s) => `<span class="tag">${s}</span>`).join("")}
+      ${profile.skills.map((s) => `<span class="tag" style="color:${colorFor(s)}">${s}</span>`).join("")}
     </div>
 
     <div class="section-label">## current_focus</div>
@@ -311,6 +328,27 @@ function renderAbout(): string {
       <ul>${profile.funFacts.map((f) => `<li>${f}</li>`).join("")}</ul>
     </div>
   `;
+}
+
+// types the tagline out one character at a time, like it's being entered in a terminal
+function wireTypewriter() {
+  const el = document.getElementById("tagline-text");
+  if (!el) return;
+
+  const text = profile.tagline;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (reduceMotion) {
+    el.textContent = text;
+    return;
+  }
+
+  let i = 0;
+  const interval = setInterval(() => {
+    i += 1;
+    el.textContent = text.slice(0, i);
+    if (i >= text.length) clearInterval(interval);
+  }, 28);
 }
 
 // swap a broken/missing avatar image for the placeholder instead of showing a broken-image icon
@@ -378,7 +416,7 @@ function renderExperience(): string {
               </div>
               <div class="card__meta">${e.period}</div>
             </div>
-            <div class="card__desc">${e.description}</div>
+            <ul>${e.bullets.map((b) => `<li>${b}</li>`).join("")}</ul>
           </div>
         `
       )
@@ -557,6 +595,7 @@ function render() {
   if (active === "about") {
     content.innerHTML = renderAbout();
     wireAvatarFallback();
+    wireTypewriter();
   } else if (active === "experience") {
     content.innerHTML = renderExperience();
   } else if (active === "contact") {
